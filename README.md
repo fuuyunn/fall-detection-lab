@@ -97,8 +97,8 @@ if (maxRow == -1)
 }
 double height = maxRow - minRow + 1;
 double width = maxCol - minCol + 1;
-double ratio = width / height;
-if (ratio >= 1.5)
+double r = width / height;
+if (r >= 1.5)
 {
     cout << "FALL" << endl;
 }
@@ -223,7 +223,7 @@ for (int i = 0; i < n; ++i)
     double x = sensor[i][0];
     double y = sensor[i][1];
     double z = sensor[i][2];
-    acceleration[i] = std::sqrt(x * x + y * y + z * z);
+    acceleration[i] = sqrt(x * x + y * y + z * z);
 }
 ```
 
@@ -270,7 +270,7 @@ for (int i = 0; i < n - 4; ++i)
         fall = true;
     }
 }
-if (fall)
+if (!fall)
 {
     cout << "FALL" << endl;
 }
