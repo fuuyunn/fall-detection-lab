@@ -23,7 +23,7 @@ g++ -std=c++17 test1.cpp -o test1
 
 首行输入行数和列数，取值均为 1～100。随后逐行输入图像，每个像素用空白分隔，0 表示背景，1 表示人体。程序扫描所有人体像素，记录最上、最下、最左和最右的位置。图像全为 0 时输出 `NO PERSON`。
 
-![图 1　逐行读取像素并更新人体边界](images/1.png)
+![图 1　逐行读取像素并更新人体边界](images/figure-1-annotated.png)
 
 **图 1 演示路径**　读入像素 → 筛出数值为 1 的点 → 累积行列极值 → 得到矩形四边
 
@@ -43,13 +43,28 @@ g++ -std=c++17 test1.cpp -o test1
 int minRow = m, maxRow = -1;
 int minCol = n, maxCol = -1;
 
-for (int i = 0; i < m; ++i) {
-    for (int j = 0; j < n; ++j) {
-        if (image[i][j] == 1) {
-            if (i < minRow) minRow = i;
-            if (i > maxRow) maxRow = i;
-            if (j < minCol) minCol = j;
-            if (j > maxCol) maxCol = j;
+for (int i = 0; i < m; ++i)
+{
+    for (int j = 0; j < n; ++j)
+    {
+        if (image[i][j] == 1)
+        {
+            if (i < minRow)
+            {
+                minRow = i;
+            }
+            if (i > maxRow)
+            {
+                maxRow = i;
+            }
+            if (j < minCol)
+            {
+                minCol = j;
+            }
+            if (j > maxCol)
+            {
+                maxCol = j;
+            }
         }
     }
 }
@@ -59,7 +74,7 @@ for (int i = 0; i < m; ++i) {
 
 图 1 中，外层循环的 i 表示行，内层循环的 j 表示列。只有遇到 1 才更新四个边界，因此四周的空白不会增加人体的宽或高。有效行号从 0 开始，若扫描后 maxRow 仍为初始值 −1，就说明整幅图都是背景。
 
-![图 2　空图判断、矩形宽高与分类输出](2.png)
+![图 2　空图判断、矩形宽高与分类输出](images/figure-2-annotated.png)
 
 **图 2 演示路径**　无人 → NO PERSON → 有人 → 计算宽高比 → 比值达到 1.5 → FALL → 比值低于 1.5 → NORMAL
 
@@ -75,17 +90,20 @@ for (int i = 0; i < m; ++i) {
 **可复制代码 · 先判断无人，再计算宽高比**
 
 ```cpp
-if (maxRow == -1) {
+if (maxRow == -1)
+{
     cout << "NO PERSON" << endl;
     return 0;
 }
-
 double height = maxRow - minRow + 1;
 double width = maxCol - minCol + 1;
 double ratio = width / height;
-if (ratio >= 1.5) {
+if (ratio >= 1.5)
+{
     cout << "FALL" << endl;
-} else {
+}
+else
+{
     cout << "NORMAL" << endl;
 }
 ```
@@ -117,7 +135,7 @@ FALL
 
 每个采样点的合加速度为 `A = sqrt(x*x + y*y + z*z)`。程序将计算结果存入 `acceleration` 数组，再寻找最大值。按实验规则，只要峰值达到 2.5 g，就输出 `FALL`，否则输出 `NORMAL`。
 
-![图 3　将每行三轴读数合成为一个值并寻找峰值](images/3.png)
+![图 3　将每行三轴读数合成为一个值并寻找峰值](images/figure-3-annotated.png)
 
 **图 3 演示路径**　每行读入 x、y、z → 平方求和再开根号 → 逐点更新最大值 → 峰值与 2.5 g 比较
 
@@ -135,15 +153,19 @@ FALL
 
 ```cpp
 double Maxa = acceleration[0];
-for (int i = 1; i < n; ++i) {
-    if (acceleration[i] > Maxa) {
+for (int i = 1; i < n; ++i)
+{
+    if (acceleration[i] > Maxa)
+    {
         Maxa = acceleration[i];
     }
 }
-
-if (Maxa >= 2.5) {
+if (Maxa >= 2.5)
+{
     cout << "FALL" << endl;
-} else {
+}
+else
+{
     cout << "NORMAL" << endl;
 }
 ```
@@ -180,7 +202,7 @@ FALL
 
 窗口每次右移一个采样点。只要找到一个完整匹配的窗口就输出 `FALL`；检查完所有窗口仍未匹配，或采样点不足五个时，输出 `NORMAL`。
 
-![图 4　由三轴数据得到按时间排列的合加速度](images/4.png)
+![图 4　由三轴数据得到按时间排列的合加速度](images/figure-4-annotated.png)
 
 **图 4 演示路径**　每组数据保留输入顺序 → 每组生成一个合加速度 → 跳过已注释的旧判定 → 以 fall = false 进入窗口扫描
 
@@ -196,7 +218,8 @@ FALL
 **可复制代码 · 逐点计算三轴合加速度**
 
 ```cpp
-for (int i = 0; i < n; ++i) {
+for (int i = 0; i < n; ++i)
+{
     double x = sensor[i][0];
     double y = sensor[i][1];
     double z = sensor[i][2];
@@ -208,7 +231,7 @@ for (int i = 0; i < n; ++i) {
 
 图 4 中，acceleration[i] 始终对应第 i 个下标的采样时刻。源码保留了最大合加速度的计算。最终判定使用五点窗口：前两个点通过检查后，从下标 i + 2 起检查后三个点。若循环走到 i + 5，说明三点均在平稳区间内，程序将 fall 置为 true，并在所有窗口扫描结束后输出结果。
 
-![图 5　依次检查五点窗口中的失重、碰撞与平稳阶段](images/5.png)
+![图 5　依次检查五点窗口中的失重、碰撞与平稳阶段](images/figure-5-annotated.png)
 
 **图 5 演示路径**　第 1 点小于 0.5 → 第 2 点至少 2.5 → 第 3～5 点均在 0.8～1.2 → 三关通过 → FALL
 
@@ -228,26 +251,31 @@ for (int i = 0; i < n; ++i) {
 ```cpp
 bool fall = false;
 
-for (int i = 0; i < n - 4; ++i) {
-    if (acceleration[i] >= 0.5 || acceleration[i + 1] < 2.5) {
+for (int i = 0; i < n - 4; ++i)
+{
+    if (acceleration[i] >= 0.5 || acceleration[i + 1] < 2.5)
+    {
         continue;
     }
-
     int j = i + 2;
-    for (; j < i + 5; ++j) {
-        if (acceleration[j] < 0.8 || acceleration[j] > 1.2) {
+    for (; j < i + 5; ++j)
+    {
+        if (acceleration[j] < 0.8 || acceleration[j] > 1.2)
+        {
             break;
         }
     }
-
-    if (j == i + 5) {
+    if (j == i + 5)
+    {
         fall = true;
     }
 }
-
-if (fall) {
+if (fall)
+{
     cout << "FALL" << endl;
-} else {
+}
+else
+{
     cout << "NORMAL" << endl;
 }
 ```
